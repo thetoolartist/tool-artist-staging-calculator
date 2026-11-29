@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tool Artist – Shift Hours &amp; Salary Calculators</title>
+<meta name="description" content="Tool Artist: Shift Hours Dashboard and Salary & Allowance Calculator. Sign in with Google and use credits.">
+
+<style>
+:root{
+  --ink:#1e293b; --muted:#64748b; --line:#e2e8f0; --bg:#f4f6fb; --card:#ffffff;
+  --blue:#2563eb; --indigo:#4f46e5; --lav:#C5BAFF; --sky:#E8F9FF;
+  --green:#16a34a; --red:#dc2626; --amber:#fef3c7;
+}
+*{box-sizing:border-box;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif}
+[hidden]{display:none!important}
+html{overflow-y:scroll}
+body{margin:0;background:var(--bg);color:var(--ink)}
+a{color:var(--blue)}
+button{font:inherit;cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+
+.grad{background:linear-gradient(90deg,#0ea5e9,#2563eb,#4f46e5);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:12px 18px;font-weight:800;font-size:16px;color:#fff;background:linear-gradient(90deg,#2563eb,#4f46e5);text-decoration:none}
+.btn.full{width:100%}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.green{background:#16a34a}
+.btn.small{padding:8px 12px;font-size:14px;border-radius:10px}
+.muted{color:var(--muted)}
+.card{background:var(--card);border-radius:16px;box-shadow:0 6px 18px rgba(15,23,42,.06);padding:20px}
+
+/* ---------- boot / login ---------- */
+#boot{min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--muted);font-weight:600}
+#loginView{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.login-card{max-width:460px;width:100%;text-align:center;padding:32px 26px}
+.login-card h1{font-size:38px;font-weight:900;margin:0 0 6px}
+.login-card p{margin:0 0 18px;line-height:1.5}
+.price-row{display:flex;gap:10px;margin:18px 0}
+.price-row div{flex:1;background:var(--sky);border-radius:12px;padding:12px 8px;font-size:14px}
+.price-row b{display:block;font-size:20px;color:var(--blue)}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:13px;border-radius:12px;border:1px solid #cbd5e1;background:#fff;font-weight:700;font-size:16px;color:#1f2937}
+.gbtn svg{width:20px;height:20px}
+.about{text-align:left;border-top:1px solid var(--line);margin-top:20px;padding-top:14px;font-size:14px;line-height:1.55}
+.about h3{margin:0 0 8px;font-size:16px}
+.about p{margin:0 0 8px}
+.warn{background:var(--amber);color:#92400e;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600;margin-top:14px;text-align:left}
+
+/* ---------- app shell ---------- */
+header.top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
+.top-in{max-width:1180px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-size:24px;font-weight:900;margin-right:auto}
+.pill{display:inline-flex;align-items:center;gap:8px;background:#eef2ff;border:1px solid #c7d2fe;color:#3730a3;border-radius:999px;padding:6px 8px 6px 14px;font-weight:800}
+.pill button{border:0;background:#fff;border-radius:999px;width:28px;height:28px;font-size:15px;line-height:1}
+.who{font-size:13px;color:var(--muted);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+nav.tabs{max-width:1180px;margin:0 auto;padding:12px 18px 0;display:flex;gap:8px;flex-wrap:wrap}
+nav.tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 16px;font-weight:700;color:var(--ink)}
+nav.tabs button.on{background:linear-gradient(90deg,#2563eb,#4f46e5);color:#fff;border-color:transparent}
+nav.tabs .cost{font-size:12px;opacity:.8;font-weight:600}
+main{max-width:1180px;margin:0 auto;padding:18px}
+footer{max-width:1180px;margin:0 auto;padding:6px 18px 30px;text-align:right;color:var(--muted);font-style:italic;font-weight:600}
+
+/* ---------- shift calculator ---------- */
+.page-head{text-align:center;margin:6px 0 18px}
+.page-head h2{font-size:38px;font-weight:900;margin:0}
+.page-head div{color:#475569;font-weight:600;margin-top:4px}
+.shift-main{display:flex;gap:18px;align-items:flex-start}
+.shift-left{width:34%;display:flex;flex-direction:column;gap:16px}
+.lav{background:var(--lav);padding:14px;border-radius:14px;box-shadow:0 6px 16px rgba(0,0,0,.05)}
+.lav label{font-size:17px;font-weight:800;display:block;margin-bottom:8px}
+select,textarea,input[type=text],input[type=number],input[type=email]{width:100%;padding:8px;border-radius:10px;border:1px solid #cbd5e1;background:var(--sky);font-size:15px}
+textarea{height:170px;resize:none;background:#fff}
+.note{background:var(--amber);color:#b91c1c;padding:14px;border-radius:12px;font-weight:600;font-size:14px}
+.shift-right{flex:1;display:grid;grid-template-columns:repeat(2,1fr);gap:16px;grid-auto-rows:115px;align-content:start}
+.result-card{background:var(--lav);padding:14px;border-radius:14px;box-shadow:0 6px 16px rgba(0,0,0,.05);display:flex;flex-direction:column;justify-content:center}
+.result-title{font-size:18px;font-weight:900;margin-bottom:10px}
+.result-value{background:var(--sky);padding:10px;border-radius:10px;font-size:18px;font-weight:700;height:44px;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden}
+.result-value.leave{background:#2563eb;color:#fff}
+.result-value.yes{background:#16a34a;color:#fff}
+.result-value.no{background:#dc2626;color:#fff}
+
+/* ---------- salary calculator ---------- */
+.sal-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.box{border:1px solid var(--line);border-radius:14px;padding:20px;background:#f8fafc}
+.box h3{margin:0 0 16px;font-size:20px}
+.field{margin-bottom:14px}
+.field>label{display:block;font-weight:600;margin-bottom:4px}
+.check{display:flex;gap:10px;align-items:center;margin:8px 0}
+.check input{width:20px;height:20px}
+.check label{font-weight:600}
+.line{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:10px 0}
+.line.red{color:#dc2626}
+.line.total{border:0;padding-top:18px;font-size:19px;font-weight:800}
+.line.total span:last-child{color:#1d4ed8}
+.fine{font-size:13px;color:var(--muted);text-align:center;font-style:italic;margin-top:12px}
+.confetti{position:fixed;width:8px;height:8px;border-radius:50%;z-index:9999;pointer-events:none}
+@keyframes blast{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
+
+.blast{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:300px;height:300px;pointer-events:none;opacity:0;z-index:50}
+.blast.active{animation:blastAnim 1.2s ease-out}
+@keyframes blastAnim{0%{opacity:1;transform:translateX(-50%) scale(.2)}60%{opacity:1;transform:translateX(-50%) scale(1.2)}100%{opacity:0;transform:translateX(-50%) scale(1.8)}}
+.blast::before,.blast::after{content:"";position:absolute;inset:0;border-radius:50%;border:4px solid #2563eb;animation:ring 1.2s ease-out}
+.blast::after{animation-delay:.2s}
+@keyframes ring{0%{transform:scale(.3);opacity:1}100%{transform:scale(1.6);opacity:0}}
+
+/* ---------- recharge ---------- */
+.packs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+.pack{position:relative;text-align:left;background:#fff;border:2px solid var(--line);border-radius:16px;padding:16px;color:var(--ink)}
+.pack.on{border-color:#4f46e5;box-shadow:0 0 0 3px #e0e7ff}
+.pack h4{margin:0 0 4px;font-size:16px}
+.pack .rs{font-size:30px;font-weight:900;color:#1d4ed8}
+.pack .cr{font-weight:800}
+.pack small{display:block;color:var(--muted);margin-top:6px;line-height:1.4}
+.pack .tag{position:absolute;top:-10px;right:12px;background:#f59e0b;color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800}
+.pay-grid{display:grid;grid-template-columns:280px 1fr;gap:22px;align-items:start}
+.qr{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;text-align:center}
+.qr #qrBox{display:flex;justify-content:center;min-height:200px;align-items:center}
+.upi{font-family:Consolas,monospace;font-weight:700;background:#f1f5f9;border-radius:8px;padding:4px 8px;word-break:break-all}
+ol.steps{padding-left:20px;line-height:1.7;margin:10px 0 16px}
+.must{background:var(--amber);border-radius:12px;padding:12px 14px;font-weight:600;color:#92400e;margin:12px 0}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th,.tbl td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left}
+.tbl th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.tbl td.num,.tbl th.num{text-align:right}
+.pos{color:#15803d;font-weight:700}.neg{color:#b91c1c;font-weight:700}
+.scroll-x{overflow-x:auto}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.row>*{flex:1;min-width:140px}
+.row>.nofx{flex:0 0 auto;min-width:0}
+.chip{border:1px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px}
+
+/* ---------- modal / toast ---------- */
+#modal{position:fixed;inset:0;background:rgba(15,23,42,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:100}
+#modal .card{max-width:420px;width:100%;text-align:center;padding:26px 22px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0f172a;color:#fff;border-radius:12px;padding:12px 18px;font-weight:600;z-index:120;max-width:92vw;text-align:center}
+#toast.bad{background:#b91c1c}
+
+@media(max-width:980px){
+  .shift-main{flex-direction:column;align-items:stretch}.shift-left{width:100%}
+  .sal-grid{grid-template-columns:1fr}
+  .pay-grid{grid-template-columns:1fr}
+  .packs{grid-template-columns:1fr}
+  .page-head h2{font-size:28px}
+}
+@media(max-width:520px){
+  .shift-right{grid-template-columns:1fr}
+  .who{display:none}
+}
+</style>
+</head>
+
+<body>
+
+<div id="boot">Loading Tool Artist…</div>
+
+<!-- ===================== LOGIN ===================== -->
+<section id="loginView" hidden>
+  <div class="card login-card">
+    <h1 class="grad">Tool Artist</h1>
+    <p class="muted">Shift Hours Dashboard &amp; Salary Calculator.<br>Sign in once, use both tools with one credit balance.</p>
+
+    <div class="price-row">
+      <div><b>1 free / day</b>Shift Hours, then <span id="priceShift">1</span> credit each</div>
+      <div><b id="priceSalary">15</b>credits per<br>Salary calculation</div>
+    </div>
+
+    <button id="btnGoogle" class="gbtn" type="button">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.3l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-2.9-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
+      Continue with Google
+    </button>
+    <p class="muted" style="font-size:14px;margin-top:14px"><b>New accounts get <span id="bonusTxt">15</span> free credits.</b></p>
+
+    <div class="about">
+      <h3>What is Tool Artist?</h3>
+      <p><b>Shift Hours Dashboard</b> – paste your KEKA log and instantly see your effective hours, out time, and the time you can leave.</p>
+      <p><b>Salary &amp; Allowance Calculator</b> – estimate your monthly net salary with night / other shift, Saturday and Sunday / holiday allowances, LOP, PT and PF.</p>
+      <p class="muted">Both tools use one account and one credit balance. We use your Google email only to create your account. <a href="privacy.html">Privacy Policy</a></p>
+    </div>
+
+    <div id="inAppWarn" class="warn" hidden>
+      You seem to be inside an in-app browser (WhatsApp / Instagram / Facebook). Google sign-in is blocked there.
+      Please open this page in <b>Chrome</b> or <b>Safari</b>.
+    </div>
+    <div id="loginErr" class="warn" hidden></div>
+  </div>
+</section>
+
+<!-- ===================== APP ===================== -->
+<div id="appView" hidden>
+
+  <header class="top">
+    <div class="top-in">
+      <div class="brand grad">Tool Artist</div>
+      <div class="pill" title="Your credit balance">
+        <span>💳 <span id="balTxt">…</span> credits</span>
+        <button id="btnRefresh" type="button" title="Refresh balance" aria-label="Refresh balance">⟳</button>
+      </div>
+      <div class="who" id="userEmail"></div>
+      <button id="btnOut" class="btn ghost small" type="button">Sign out</button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button type="button" data-tab="shift" class="on">⏱ Shift Hours <span class="cost">· 1 free/day</span></button>
+    <button type="button" data-tab="salary">🤑 Salary <span class="cost">· <span class="cSalary">15</span> cr</span></button>
+    <button type="button" data-tab="recharge">➕ Recharge</button>
+    <button type="button" data-tab="history">🧾 History</button>
+    <button type="button" data-tab="admin" id="tabAdmin" hidden>🛠 Admin</button>
+  </nav>
+
+  <main>
+
+    <!-- ---------- SHIFT HOURS ---------- -->
+    <section id="tab-shift">
+      <div class="page-head">
+        <h2 class="grad">Shift Hours Dashboard</h2>
+        <div>Paste KEKA Log → Click Calculate</div>
+      </div>
+      <div class="shift-main">
+        <div class="shift-left">
+          <div class="lav">
+            <label for="shift">Shift</label>
+            <select id="shift"><option>Full Day</option><option>Half Day</option></select>
+          </div>
+          <div class="lav">
+            <label for="kekaLog">KEKA Log Paste</label>
+            <textarea id="kekaLog"></textarea>
+          </div>
+          <button id="btnShift" class="btn full" type="button" style="padding:16px;font-size:18px"><span id="shiftBtnTxt">Calculate</span></button>
+          <div id="freeNote" class="lav" style="font-size:14px;font-weight:600;line-height:1.45;padding:10px 14px"></div>
+          <div class="note">Note : If you have more then one attempts for IN or OUT then place last attempt Log.</div>
+        </div>
+        <div class="shift-right">
+          <div class="result-card"><div class="result-title">Current Time</div><div id="sCurrent" class="result-value"></div></div>
+          <div class="result-card"><div class="result-title">Arrival</div><div id="sArrival" class="result-value"></div></div>
+          <div class="result-card"><div class="result-title">Require HR Hours</div><div id="sReq" class="result-value"></div></div>
+          <div class="result-card"><div class="result-title">Effective Hours</div><div id="sEff" class="result-value"></div></div>
+          <div class="result-card"><div class="result-title">Out Time</div><div id="sOut" class="result-value"></div></div>
+          <div class="result-card"><div class="result-title">Gross Hours</div><div id="sGross" class="result-value"></div></div>
+          <div class="result-card"><div class="result-title">You can Leave After</div><div id="sLeave" class="result-value leave"></div></div>
+          <div class="result-card"><div class="result-title">Can you Leave Now?</div><div id="sCan" class="result-value"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- SALARY ---------- -->
+    <section id="tab-salary" hidden>
+      <div class="page-head">
+        <h2>🤑 <span class="grad">Salary &amp; Allowance Calculator</span> 💸</h2>
+      </div>
+      <div class="sal-grid">
+        <div class="box">
+          <h3 style="color:#1d4ed8">Employee Input Details</h3>
+
+          <div class="field"><label for="fullSalary">Enter Your Full Salary</label><input type="number" id="fullSalary" inputmode="decimal"></div>
+          <div class="field"><label for="daysInMonth">Select Total Days in Month</label>
+            <select id="daysInMonth"><option value="">Select</option><option>28</option><option>29</option><option>30</option><option>31</option></select></div>
+          <div class="field"><label for="lopDays">Enter LOP (Leave Without Pay)</label><input type="number" id="lopDays" inputmode="decimal"></div>
+          <div class="field"><label for="sundayDays">Enter Days Worked (Sunday/Holiday)</label><input type="number" id="sundayDays" inputmode="decimal"></div>
+
+          <div class="check"><input type="checkbox" id="nightApplicable"><label for="nightApplicable">Night Shift Applicable</label></div>
+          <div class="check"><input type="checkbox" id="otherShiftApplicable"><label for="otherShiftApplicable">Other Shift Applicable</label></div>
+          <div class="check"><input type="checkbox" id="saturdayApplicable"><label for="saturdayApplicable">Saturday Allowance Applicable</label></div>
+          <div class="check"><input type="checkbox" id="pfApplicable"><label for="pfApplicable">PF Deducted</label></div>
+
+          <div id="nightSection" class="field" hidden style="margin-top:12px">
+            <label for="nightShiftDays">Days Worked (Night/Other Shifts)</label><input type="number" id="nightShiftDays" inputmode="decimal">
+          </div>
+          <div id="saturdaySection" class="field" hidden style="margin-top:12px">
+            <label for="saturdayOff">Saturday Leave Taken</label>
+            <select id="saturdayOff"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+            <div class="check"><input type="checkbox" id="fiveSaturdays"><label for="fiveSaturdays">Month has 5 Saturdays</label></div>
+          </div>
+          <div id="pfSection" class="field" hidden style="margin-top:12px">
+            <label for="pfAmount">PF Amount</label><input type="number" id="pfAmount" value="3600" inputmode="decimal">
+          </div>
+
+          <button id="btnSalary" class="btn full" type="button" style="margin-top:8px"><span>Calculate (<span class="cSalary">15</span> credits)</span></button>
+        </div>
+
+        <div class="box">
+          <h3 style="color:#15803d">Calculated Allowances</h3>
+          <div class="line"><span>Night Allowance</span><span id="rNight">0.00</span></div>
+          <div class="line"><span>Other Shift Allowance</span><span id="rOther">0.00</span></div>
+          <div class="line"><span>After Night</span><span id="rAfter">0.00</span></div>
+          <div class="line"><span>Saturday Allowance</span><span id="rSat">0.00</span></div>
+          <div class="line"><span>Festival / Sunday</span><span id="rFest">0.00</span></div>
+          <div class="line red"><span>PT</span><span id="rPT">200.00</span></div>
+          <div class="line red"><span>PF</span><span id="rPF">0.00</span></div>
+          <div class="line total"><span>Net Salary (Approx.)</span><span id="rTotal">0.00</span></div>
+          <p class="fine">Note: The calculated amount is approximate and may vary by ₹0 to ₹15 due to rounding and internal payroll adjustments.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- RECHARGE ---------- -->
+    <section id="tab-recharge" hidden>
+      <div class="page-head" style="margin-bottom:12px">
+        <h2 class="grad">Recharge Credits</h2>
+        <div>Credits work for both tools.</div>
+      </div>
+
+      <div class="packs" id="packs"></div>
+
+      <div class="card pay-grid">
+        <div class="qr">
+          <div id="qrBox"></div>
+          <div style="margin-top:10px;font-weight:700">Scan with any UPI app</div>
+          <div class="muted" style="font-size:13px;margin:4px 0 10px">Amount: <b id="qrAmt"></b></div>
+          <div class="upi" id="upiTxt"></div>
+          <div style="display:flex;gap:8px;margin-top:10px;justify-content:center;flex-wrap:wrap">
+            <button class="btn ghost small" type="button" id="btnCopyUpi">Copy UPI ID</button>
+            <a class="btn small" id="btnUpiApp" href="#">Open UPI app</a>
+          </div>
+        </div>
+        <div>
+          <h3 style="margin:0 0 6px">How to recharge</h3>
+          <ol class="steps">
+            <li>Choose a pack above and pay <b id="payAmt"></b> using the QR / UPI ID.</li>
+            <li>Take a screenshot of the successful payment.</li>
+            <li>Tap the green button below and send the screenshot on WhatsApp.</li>
+            <li>We add <b id="payCr"></b> credits to your account after checking the payment, then press ⟳ at the top to see your new balance.</li>
+          </ol>
+          <div class="must">When sending the screenshot you <u>must include your registered Email ID</u> — this prevents mix-ups when several people pay the same amount at the same time.<br>
+            Your email: <b id="payEmail"></b></div>
+          <a id="btnWa" class="btn green" href="#" target="_blank" rel="noopener">💬 Send payment proof on WhatsApp</a>
+          <p class="muted" style="font-size:13px;margin-top:14px">Credits are added manually after the payment is verified. If your credits are not added, message us on the same WhatsApp number.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- HISTORY ---------- -->
+    <section id="tab-history" hidden>
+      <div class="card">
+        <h3 style="margin:0 0 10px">Your credit history <span class="muted" style="font-size:14px;font-weight:500">(latest 100)</span></h3>
+        <div class="scroll-x">
+          <table class="tbl"><thead><tr><th>Date</th><th>What</th><th class="num">Credits</th><th class="num">Balance</th></tr></thead>
+          <tbody id="histBody"><tr><td colspan="4" class="muted">Loading…</td></tr></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- ADMIN ---------- -->
+    <section id="tab-admin" hidden>
+      <div class="card" style="margin-bottom:18px">
+        <h3 style="margin:0 0 12px">Add credits after payment</h3>
+        <div class="row">
+          <div><label for="adEmail" style="font-weight:600">User email</label><input type="email" id="adEmail" placeholder="user@gmail.com" autocomplete="off"></div>
+          <div><label for="adCredits" style="font-weight:600">Credits</label><input type="number" id="adCredits" placeholder="120"></div>
+          <div><label for="adNote" style="font-weight:600">Note (UTR / ₹ paid)</label><input type="text" id="adNote" maxlength="200" placeholder="₹99 UTR 1234…"></div>
+          <div class="nofx"><button class="btn green" type="button" id="btnAdAdd">Add credits</button></div>
+        </div>
+        <div id="adQuick" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"></div>
+        <p class="muted" style="font-size:13px;margin:10px 0 0">Use a negative number to remove credits (correction).</p>
+      </div>
+
+      <div class="card" style="margin-bottom:18px">
+        <h3 style="margin:0 0 12px">Find a user</h3>
+        <div class="row">
+          <div><input type="text" id="adSearch" placeholder="part of an email address" autocomplete="off"></div>
+          <div class="nofx"><button class="btn small" type="button" id="btnAdFind">Search</button></div>
+          <div class="nofx"><button class="btn ghost small" type="button" id="btnAdExport">⬇ Export all balances (CSV)</button></div>
+        </div>
+        <div class="scroll-x" style="margin-top:10px"><table class="tbl"><tbody id="adFound"></tbody></table></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+          <h3 style="margin:0">Recent activity (all users)</h3>
+          <button class="btn ghost small" type="button" id="btnAdReload">Reload</button>
+        </div>
+        <div class="scroll-x">
+          <table class="tbl"><thead><tr><th>Date</th><th>User</th><th>What</th><th class="num">Credits</th><th class="num">Balance</th><th>Note</th></tr></thead>
+          <tbody id="adRecent"></tbody></table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+  <footer><a href="privacy.html">Privacy Policy</a> &nbsp;|&nbsp; — Tool Artist</footer>
+</div>
+
+<div id="blast" class="blast"></div>
+<div id="modal" hidden></div>
+<div id="toast" hidden></div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="config.js"></script>
+
+<script>
+/* Settings live in config.js (next to this file) */
+if (typeof CONFIG === 'undefined'){
+  document.getElementById('boot').innerHTML = '<div><b>config.js is missing.</b><br>Upload config.js to the same place as index.html.</div>';
+  throw new Error('config.js missing');
+}
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const rupee = n => '₹' + n;
+
+function secToTime(sec){ sec = Math.floor(sec); return pad(Math.floor(sec/3600)) + ':' + pad(Math.floor((sec%3600)/60)) + ':' + pad(sec%60); }
+function formatAMPM(sec){
+  sec = sec % 86400;
+  let h = Math.floor(sec/3600); const m = Math.floor((sec%3600)/60), s = sec%60;
+  const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12;
+  return pad(h) + ':' + pad(m) + ':' + pad(s) + ' ' + ap;
+}
+function nowSec(){ const d = new Date(); return d.getHours()*3600 + d.getMinutes()*60 + d.getSeconds(); }
+
+let toastTimer;
+function toast(msg, bad){
+  const t = $('toast'); t.textContent = msg; t.className = bad ? 'bad' : ''; t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 4200);
+}
+function openModal(html){ const m = $('modal'); m.innerHTML = '<div class="card">' + html + '</div>'; m.hidden = false; }
+let pendingConfirm = null;
+function closeModal(){
+  $('modal').hidden = true; $('modal').innerHTML = '';
+  if (pendingConfirm){ const f = pendingConfirm; pendingConfirm = null; f(false); }
+}
+function creditOk(){ try{ return sessionStorage.getItem('ta_credit_ok') === '1'; }catch(e){ return false; } }
+function confirmCredit(){
+  return new Promise(resolve => {
+    openModal(
+      '<div style="font-size:40px">🪙</div>' +
+      '<h3 style="margin:8px 0">This calculation will use credits</h3>' +
+      '<p class="muted" style="line-height:1.5">Today\'s free Shift Hours calculation is already used. This one will use <b>' + plural(costs.shift, 'credit') + '</b>.<br>' +
+      'You have <b>' + balance + '</b> now and <b>' + (balance - costs.shift) + '</b> after this.</p>' +
+      '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px">' +
+      '<button class="btn" type="button" id="mdGo">Continue</button>' +
+      '<button class="btn ghost" type="button" id="mdNo">Cancel</button></div>' +
+      '<p class="muted" style="font-size:12px;margin:12px 0 0">We ask only once per visit.</p>');
+    pendingConfirm = resolve;
+    $('mdGo').onclick = () => { try{ sessionStorage.setItem('ta_credit_ok', '1'); }catch(e){} const f = pendingConfirm; pendingConfirm = null; closeModal(); f(true); };
+    $('mdNo').onclick = closeModal;
+  });
+}
+$('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+
+/* ============================================================
+   STATE
+   ============================================================ */
+let sb = null, currentUid = null, session = null;
+let balance = null, isAdmin = false, shiftFree = false;
+let costs = { shift: 1, salary: 15 };
+let selectedPack = 1;
+let busy = {};
+
+function setBalance(n){ balance = n; $('balTxt').textContent = n == null ? '…' : n; updateShiftUi(); }
+function applyCosts(){
+  document.querySelectorAll('.cShift').forEach(e => e.textContent = costs.shift);
+  document.querySelectorAll('.cSalary').forEach(e => e.textContent = costs.salary);
+  $('priceShift').textContent = costs.shift;
+  $('priceSalary').textContent = costs.salary;
+  updateShiftUi();
+}
+function plural(n, w){ return n + ' ' + w + (n === 1 ? '' : 's'); }
+function updateShiftUi(){
+  const n = costs.shift, note = $('freeNote'), btn = $('shiftBtnTxt');
+  if (shiftFree){
+    btn.textContent = 'Calculate (free today)';
+    note.textContent = '🎁 Your free Shift Hours calculation for today is available. It will not use any credits.';
+    note.style.background = '#C5BAFF'; note.style.color = '#1e293b';
+  } else if (balance != null && balance < n){
+    btn.textContent = 'Calculate (needs ' + plural(n, 'credit') + ')';
+    note.textContent = "Today's free calculation is used and you have " + plural(balance, 'credit') + ". Recharge to calculate again. Your free use returns tomorrow (midnight, India time).";
+    note.style.background = '#fee2e2'; note.style.color = '#991b1b';
+  } else {
+    const have = balance == null ? '…' : balance;
+    btn.textContent = 'Calculate (uses ' + plural(n, 'credit') + ')';
+    note.textContent = "Today's free calculation is already used. This calculation will use " + plural(n, 'credit') +
+      ". You have " + have + (balance == null ? '' : ' (' + (balance - n) + ' left after this one)') +
+      ". Your free use returns tomorrow (midnight, India time).";
+    note.style.background = '#fef3c7'; note.style.color = '#92400e';
+  }
+}
+
+/* ============================================================
+   START-UP / AUTH
+   ============================================================ */
+function showLogin(){
+  $('boot').hidden = true; $('appView').hidden = true; $('loginView').hidden = false;
+  $('bonusTxt').textContent = CONFIG.STARTER_CREDITS_TEXT;
+  $('inAppWarn').hidden = !/FBAN|FBAV|Instagram|WhatsApp|Line\/|MicroMessenger|; wv\)/i.test(navigator.userAgent);
+}
+
+async function loadCosts(){
+  try{
+    const { data, error } = await sb.from('tool_costs').select('tool,cost');
+    if (error) throw error;
+    (data || []).forEach(r => { costs[r.tool] = r.cost; });
+  }catch(e){ /* keep defaults */ }
+  applyCosts();
+}
+
+async function refreshBalance(showToast){
+  if (!currentUid) return;
+  const { data, error } = await sb.rpc('my_status');
+  if (error || !data){ toast('Could not load your balance. Please refresh the page.', true); return; }
+  if (data.missing){ setBalance(0); shiftFree = false; updateShiftUi(); toast('Profile not found. Please sign out and sign in again.', true); return; }
+  setBalance(data.credits); shiftFree = data.shiftFree === true; updateShiftUi();
+  if (showToast) toast('Balance updated: ' + data.credits + ' credits');
+}
+
+async function checkAdmin(){
+  isAdmin = false;
+  try{
+    const { data } = await sb.rpc('is_admin');
+    isAdmin = data === true;
+  }catch(e){}
+  $('tabAdmin').hidden = !isAdmin;
+}
+
+async function showApp(){
+  $('boot').hidden = true; $('loginView').hidden = true; $('appView').hidden = false;
+  $('userEmail').textContent = session.user.email || '';
+  setBalance(null);
+  await Promise.all([loadCosts(), refreshBalance(false), checkAdmin()]);
+  renderPacks(); renderPay();
+  switchTab(/salary/i.test(location.pathname) ? 'salary' : 'shift');   // the old salary-calculator link opens the Salary tab
+}
+
+function handleSession(s){
+  if (!s){ currentUid = null; session = null; showLogin(); return; }
+  session = s;
+  if (s.user.id === currentUid) return;          // token refresh – nothing to redo
+  currentUid = s.user.id;
+  showApp();
+}
+
+async function init(){
+  if (/PASTE_YOUR/.test(CONFIG.SUPABASE_URL) || /PASTE_YOUR/.test(CONFIG.SUPABASE_ANON_KEY)){
+    $('boot').innerHTML = '<div><b>Setup needed.</b><br>Open <b>config.js</b> and replace the two lines marked CHANGE ME with your Supabase Project URL and key (see START_HERE.md).</div>';
+    return;
+  }
+  if (!window.supabase){
+    $('boot').textContent = 'Could not load the login library. Please check your internet connection and refresh.';
+    return;
+  }
+  sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  });
+  loadCosts();                                    // prices on the login page (public)
+
+  let started = false;
+  sb.auth.onAuthStateChange((event, s) => {
+    started = true;
+    setTimeout(() => handleSession(s), 0);        // never call supabase inside this callback directly
+  });
+  setTimeout(async () => {                        // safety net if the event never arrives
+    if (started) return;
+    const { data } = await sb.auth.getSession();
+    handleSession(data.session);
+  }, 2500);
+}
+
+$('btnGoogle').addEventListener('click', async () => {
+  $('loginErr').hidden = true;
+  const { error } = await sb.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: location.origin + location.pathname }
+  });
+  if (error){ $('loginErr').textContent = 'Sign-in failed: ' + error.message; $('loginErr').hidden = false; }
+});
+$('btnOut').addEventListener('click', async () => { await sb.auth.signOut(); });
+$('btnRefresh').addEventListener('click', () => refreshBalance(true));
+document.addEventListener('visibilitychange', () => { if (!document.hidden && currentUid) refreshBalance(false); });
+
+/* ============================================================
+   TABS
+   ============================================================ */
+function switchTab(name){
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
+  ['shift','salary','recharge','history','admin'].forEach(t => { $('tab-' + t).hidden = (t !== name); });
+  if (name === 'history') loadHistory();
+  if (name === 'admin' && isAdmin) loadAdminRecent();
+  if (name === 'recharge') renderPay();
+}
+$('tabs').addEventListener('click', e => {
+  const b = e.target.closest('button[data-tab]'); if (b) switchTab(b.dataset.tab);
+});
+
+/* ============================================================
+   ERRORS
+   ============================================================ */
+function noCreditsModal(need, isShift){
+  openModal(
+    '<div style="font-size:40px">🪙</div>' +
+    '<h3 style="margin:8px 0">Not enough credits</h3>' +
+    '<p class="muted" style="line-height:1.5">' + (isShift ? "Today's free calculation is already used. Another one needs <b>" : 'This calculation needs <b>') + need + '</b> credit' + (need === 1 ? '' : 's') +
+    ' and you have <b>' + (balance == null ? 0 : balance) + '</b>.' + (isShift ? ' Your free use comes back tomorrow.' : '') + '</p>' +
+    '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px">' +
+    '<button class="btn" type="button" id="mdRecharge">Recharge now</button>' +
+    '<button class="btn ghost" type="button" id="mdClose">Close</button></div>'
+  );
+  $('mdRecharge').onclick = () => { closeModal(); switchTab('recharge'); };
+  $('mdClose').onclick = closeModal;
+}
+
+function handleRpcError(error, need, invalidMsg, isShift){
+  const m = (error && error.message) || String(error);
+  if (/insufficient_credits/.test(m)){ refreshBalance(false); noCreditsModal(need, isShift); return; }
+  if (/invalid_input/.test(m)){ toast(invalidMsg + ' (No credits were used.)', true); return; }
+  if (/not_authenticated|JWT/i.test(m)){ toast('Your session expired. Please sign in again.', true); sb.auth.signOut(); return; }
+  if (/forbidden/.test(m)){ toast('Not allowed.', true); return; }
+  toast('Something went wrong: ' + m, true);
+}
+
+/* ============================================================
+   SHIFT HOURS
+   ============================================================ */
+setInterval(() => { $('sCurrent').textContent = formatAMPM(nowSec()); }, 1000);
+$('sCurrent').textContent = formatAMPM(nowSec());
+
+function triggerBlast(){
+  const b = $('blast'); b.classList.remove('active'); void b.offsetWidth; b.classList.add('active');
+  setTimeout(() => b.classList.remove('active'), 1400);
+}
+
+$('btnShift').addEventListener('click', async () => {
+  if (busy.shift) return;
+  const log = $('kekaLog').value;
+  const lines = log.split('\n').filter(x => x.trim() !== '' && x.trim().toUpperCase() !== 'MISSING');
+  if (lines.length < 1){ toast('Please paste valid KEKA logs', true); return; }
+
+  busy.shift = true; $('btnShift').disabled = true;
+  try{
+    await refreshBalance(false);                  // make sure "free or credits" is up to date
+    if (!shiftFree){
+      if (balance != null && balance < costs.shift){ noCreditsModal(costs.shift, true); return; }
+      if (!creditOk()){ const go = await confirmCredit(); if (!go) return; }
+    }
+    const { data, error } = await sb.rpc('run_shift_calc', { p_shift: $('shift').value, p_log: log, p_now_sec: nowSec() });
+    if (error){ handleRpcError(error, costs.shift, 'Could not read the KEKA log. Use lines like 09:05:12 AM or 17:30:00.', true); return; }
+
+    setBalance(data.balance);
+    shiftFree = false; updateShiftUi();
+    if (data.free) toast('Free daily calculation used. The next one costs ' + costs.shift + ' credit' + (costs.shift === 1 ? '' : 's') + '.');
+    $('sArrival').textContent = formatAMPM(data.arrival);
+    $('sReq').textContent     = secToTime(data.req);
+    $('sEff').textContent     = secToTime(data.eff);
+    $('sOut').textContent     = secToTime(data.out);
+    $('sGross').textContent   = secToTime(data.gross);
+    $('sLeave').textContent   = formatAMPM(data.leaveAfter);
+    const c = $('sCan'); c.textContent = data.can ? 'Yes' : 'No'; c.className = 'result-value ' + (data.can ? 'yes' : 'no');
+    if (data.can) triggerBlast();
+  }catch(e){
+    toast('Network problem. Please try again.', true);
+  }finally{
+    busy.shift = false; $('btnShift').disabled = false;
+  }
+});
+
+/* ============================================================
+   SALARY
+   ============================================================ */
+const chk = id => $(id).checked;
+const num = id => Number($(id).value) || 0;
+
+function syncSalarySections(){
+  $('nightSection').hidden    = !(chk('nightApplicable') || chk('otherShiftApplicable'));
+  $('saturdaySection').hidden = !chk('saturdayApplicable');
+  $('pfSection').hidden       = !chk('pfApplicable');
+}
+['nightApplicable','otherShiftApplicable','saturdayApplicable','pfApplicable'].forEach(id => $(id).addEventListener('change', syncSalarySections));
+
+function showCelebration(){
+  const cx = window.innerWidth / 2, by = window.innerHeight - 20;
+  for (let i = 0; i < 120; i++){
+    const sp = document.createElement('div'); sp.className = 'confetti';
+    sp.style.left = cx + 'px'; sp.style.top = by + 'px';
+    const a = Math.random() * 2 * Math.PI, d = Math.random() * 450 + 100;
+    sp.style.setProperty('--x', Math.cos(a) * d + 'px');
+    sp.style.setProperty('--y', Math.sin(a) * d * -1 + 'px');
+    sp.style.backgroundColor = 'hsl(' + Math.random() * 360 + ',100%,60%)';
+    sp.style.animation = 'blast 2s ease-out forwards';
+    document.body.appendChild(sp); setTimeout(() => sp.remove(), 2000);
+  }
+}
+
+$('btnSalary').addEventListener('click', async () => {
+  if (busy.salary) return;
+  const salary = num('fullSalary'), days = num('daysInMonth');
+  if (!days || salary <= 0){ toast('Please enter salary and days properly', true); return; }
+  const lop = num('lopDays'), sunday = num('sundayDays'), night = num('nightShiftDays');
+  if (lop < 0 || lop > 31 || sunday < 0 || sunday > 31 || night < 0 || night > 31){
+    toast('LOP / Sunday / Night days must be between 0 and 31', true); return;
+  }
+  if (balance != null && balance < costs.salary){ noCreditsModal(costs.salary); return; }
+
+  busy.salary = true; $('btnSalary').disabled = true;
+  try{
+    const { data, error } = await sb.rpc('run_salary_calc', {
+      p_salary: salary, p_days: days, p_lop: lop, p_sunday: sunday, p_night_days: night,
+      p_night_on: chk('nightApplicable'), p_other_on: chk('otherShiftApplicable'),
+      p_sat_on: chk('saturdayApplicable'), p_sat_off: num('saturdayOff'), p_five_sat: chk('fiveSaturdays'),
+      p_pf_on: chk('pfApplicable'), p_pf_amount: num('pfAmount')
+    });
+    if (error){ handleRpcError(error, costs.salary, 'Please check the values you entered.'); return; }
+
+    setBalance(data.balance);
+    $('rNight').textContent = data.nightAllowance.toFixed(2);
+    $('rOther').textContent = data.otherAllowance.toFixed(2);
+    $('rAfter').textContent = data.afterNight.toFixed(2);
+    $('rSat').textContent   = data.saturdayAllowance.toFixed(2);
+    $('rFest').textContent  = data.festivalAllowance.toFixed(2);
+    $('rPT').textContent    = data.pt.toFixed(2);
+    $('rPF').textContent    = data.pf.toFixed(2);
+    $('rTotal').textContent = data.total.toFixed(2);
+    if (data.total >= 100000) showCelebration();
+  }catch(e){
+    toast('Network problem. Please try again.', true);
+  }finally{
+    busy.salary = false; $('btnSalary').disabled = false;
+  }
+});
+
+/* ============================================================
+   RECHARGE
+   ============================================================ */
+function renderPacks(){
+  $('packs').innerHTML = CONFIG.PACKS.map((p, i) =>
+    '<button type="button" class="pack' + (i === selectedPack ? ' on' : '') + '" data-i="' + i + '">' +
+      (p.popular ? '<span class="tag">Most popular</span>' : '') +
+      '<h4>' + esc(p.name) + '</h4>' +
+      '<div class="rs">' + rupee(p.price) + '</div>' +
+      '<div class="cr">' + p.credits + ' credits</div>' +
+      '<small>' + esc(p.hint) + '<br>' + esc(p.best) + '</small>' +
+    '</button>').join('');
+}
+$('packs').addEventListener('click', e => {
+  const b = e.target.closest('.pack'); if (!b) return;
+  selectedPack = Number(b.dataset.i); renderPacks(); renderPay();
+});
+
+function upiLink(p){
+  return 'upi://pay?pa=' + encodeURIComponent(CONFIG.UPI_ID) +
+         '&pn=' + encodeURIComponent(CONFIG.PAYEE_NAME) +
+         '&am=' + p.price + '.00&cu=INR&tn=' + encodeURIComponent('Tool Artist credits');
+}
+
+function renderPay(){
+  const p = CONFIG.PACKS[selectedPack]; if (!p || !session) return;
+  const email = session.user.email || '';
+  $('qrAmt').textContent = rupee(p.price);
+  $('payAmt').textContent = rupee(p.price);
+  $('payCr').textContent = p.credits;
+  $('payEmail').textContent = email;
+  $('upiTxt').textContent = CONFIG.UPI_ID;
+  const link = upiLink(p);
+  $('btnUpiApp').href = link;
+
+  const box = $('qrBox'); box.innerHTML = '';
+  if (window.QRCode){
+    new QRCode(box, { text: link, width: 200, height: 200, correctLevel: QRCode.CorrectLevel.M });
+  } else {
+    box.innerHTML = '<span class="muted">QR could not load – use the UPI ID below.</span>';
+  }
+
+  const msg = 'Hi, I have recharged ' + rupee(p.price) + ' (' + p.credits + ' credits) for my account (Email: ' + email + '). Here is the screenshot:';
+  $('btnWa').href = 'https://wa.me/' + CONFIG.WHATSAPP + '?text=' + encodeURIComponent(msg);
+}
+
+$('btnCopyUpi').addEventListener('click', async () => {
+  try{ await navigator.clipboard.writeText(CONFIG.UPI_ID); toast('UPI ID copied'); }
+  catch(e){ toast('Copy failed – please copy it manually: ' + CONFIG.UPI_ID, true); }
+});
+
+/* ============================================================
+   HISTORY
+   ============================================================ */
+const kindLabel = (k, tool) => k === 'free_daily' ? 'Free daily Shift calculation' : k === 'usage' ? (tool === 'salary' ? 'Salary calculation' : 'Shift calculation')
+  : k === 'signup_bonus' ? 'Welcome bonus' : k === 'recharge' ? 'Recharge' : 'Adjustment';
+const fmtDate = s => new Date(s).toLocaleString('en-IN', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
+const amt = n => n === 0 ? '<span class="pos">Free</span>' : '<span class="' + (n > 0 ? 'pos' : 'neg') + '">' + (n > 0 ? '+' : '') + n + '</span>';
+
+async function loadHistory(){
+  const body = $('histBody');
+  const { data, error } = await sb.from('transactions')
+    .select('kind,tool,amount,balance_after,note,created_at').order('created_at', { ascending: false }).limit(100);
+  if (error){ body.innerHTML = '<tr><td colspan="4" class="neg">Could not load history.</td></tr>'; return; }
+  if (!data.length){ body.innerHTML = '<tr><td colspan="4" class="muted">Nothing yet.</td></tr>'; return; }
+  body.innerHTML = data.map(r =>
+    '<tr><td>' + esc(fmtDate(r.created_at)) + '</td><td>' + esc(kindLabel(r.kind, r.tool)) +
+    '</td><td class="num">' + amt(r.amount) + '</td><td class="num">' + esc(r.balance_after) + '</td></tr>').join('');
+}
+
+/* ============================================================
+   ADMIN
+   ============================================================ */
+function renderQuick(){
+  $('adQuick').innerHTML = CONFIG.PACKS.map(p =>
+    '<button type="button" class="chip" data-cr="' + p.credits + '" data-note="' + rupee(p.price) + '">' + rupee(p.price) + ' → ' + p.credits + ' credits</button>').join('');
+}
+renderQuick();
+$('adQuick').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  $('adCredits').value = b.dataset.cr;
+  if (!$('adNote').value) $('adNote').value = b.dataset.note + ' ';
+});
+
+async function loadAdminRecent(){
+  const body = $('adRecent'); body.innerHTML = '<tr><td colspan="6" class="muted">Loading…</td></tr>';
+  const { data, error } = await sb.rpc('admin_recent', { p_limit: 50 });
+  if (error){ body.innerHTML = '<tr><td colspan="6" class="neg">' + esc(error.message) + '</td></tr>'; return; }
+  body.innerHTML = data.map(r =>
+    '<tr><td>' + esc(fmtDate(r.created_at)) + '</td><td>' + esc(r.email) + '</td><td>' + esc(kindLabel(r.kind, r.tool)) +
+    '</td><td class="num">' + amt(r.amount) + '</td><td class="num">' + esc(r.balance_after) + '</td><td>' + esc(r.note || '') + '</td></tr>').join('');
+}
+$('btnAdReload').addEventListener('click', loadAdminRecent);
+
+$('btnAdAdd').addEventListener('click', async () => {
+  if (busy.add) return;
+  const email = $('adEmail').value.trim(), credits = parseInt($('adCredits').value, 10), note = $('adNote').value.trim();
+  if (!email || !credits){ toast('Enter the user email and the number of credits', true); return; }
+  if (!confirm((credits > 0 ? 'Add ' : 'Remove ') + Math.abs(credits) + ' credits ' + (credits > 0 ? 'to ' : 'from ') + email + '?')) return;
+  busy.add = true; $('btnAdAdd').disabled = true;
+  try{
+    const { data, error } = await sb.rpc('admin_add_credits', { p_email: email, p_credits: credits, p_note: note || null });
+    if (error){
+      const m = error.message;
+      toast(/user_not_found/.test(m) ? 'No user with that email (they must sign in once first).' :
+            /would_go_negative/.test(m) ? 'That would make the balance negative.' : 'Failed: ' + m, true);
+      return;
+    }
+    toast('Done. ' + data.email + ' now has ' + data.balance + ' credits.');
+    $('adCredits').value = ''; $('adNote').value = '';
+    loadAdminRecent();
+  }catch(e){ toast('Network problem. Please check before retrying – the credits may already be added.', true); }
+  finally{ busy.add = false; $('btnAdAdd').disabled = false; }
+});
+
+$('btnAdFind').addEventListener('click', async () => {
+  const q = $('adSearch').value.trim(); const body = $('adFound');
+  if (!q){ body.innerHTML = ''; return; }
+  const { data, error } = await sb.rpc('admin_find_users', { p_query: q });
+  if (error){ body.innerHTML = '<tr><td class="neg">' + esc(error.message) + '</td></tr>'; return; }
+  body.innerHTML = data.length ? data.map(u =>
+    '<tr><td>' + esc(u.email) + '</td><td class="num"><b>' + esc(u.credits) + '</b> credits</td><td class="num">' +
+    '<button class="btn ghost small useUser" type="button" data-e="' + esc(u.email) + '">Use</button></td></tr>').join('')
+    : '<tr><td class="muted">No user found. They must sign in once before you can add credits.</td></tr>';
+});
+$('adFound').addEventListener('click', e => {
+  const b = e.target.closest('.useUser'); if (!b) return;
+  $('adEmail').value = b.dataset.e; $('adCredits').focus();
+});
+
+$('btnAdExport').addEventListener('click', async () => {
+  const { data, error } = await sb.rpc('admin_list_users');
+  if (error){ toast('Export failed: ' + error.message, true); return; }
+  const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const csv = 'email,credits,joined\r\n' + data.map(u => [q(u.email), u.credits, q(u.created_at)].join(',')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  a.download = 'tool-artist-balances-' + new Date().toISOString().slice(0, 10) + '.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+});
+
+/* ============================================================ */
+init();
+</script>
+</body>
+</html>
