@@ -11,7 +11,7 @@ const CONFIG = {
 
   // From Supabase -> Project Settings -> API Keys.   Example:  'https://abcdxyz.supabase.co'
   // Use the STAGING Supabase project here.
-  SUPABASE_URL:      '//fiumvdlbcwrmdnbbinjo.supabase.co',          // <== CHANGE ME
+  SUPABASE_URL:      '//https://fiumvdlbcwrmdnbbinjo.supabase.co',          // <== CHANGE ME
 
   // The "publishable" key (starts with sb_publishable_) or the older "anon" key. NEVER the secret/service_role key.
   SUPABASE_ANON_KEY: 'sb_publishable_3HAbgYyXb7yzmhd_ANlXSQ_m1oyLUn4',      // <== CHANGE ME
