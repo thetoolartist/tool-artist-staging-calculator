@@ -16,6 +16,7 @@ const CONFIG = {
   // The "publishable" key (starts with sb_publishable_) or the older "anon" key. NEVER the secret/service_role key.
   SUPABASE_ANON_KEY: 'sb_publishable_3HAbgYyXb7yzmhd_ANlXSQ_m1oyLUn4',      // <== CHANGE ME
 
+
   /* ---- already filled in for you ---- */
 
   // Shows a red "test copy" bar at the top so you never mix up staging and the real site. Empty = no bar.
@@ -24,14 +25,15 @@ const CONFIG = {
   // A link whose address contains one of these words opens on the Salary tab (all other links open the Shift tab).
   SALARY_TAB_PATHS: ['tool-artist-staging-calculator'],
 
-  UPI_ID:     '9900000009@psw',
-  PAYEE_NAME: 'Tool Artist',
-  WHATSAPP:   '919900000009',          // country code + number, digits only (91 = India)
+  // Your WhatsApp number: country code + number, digits only (91 = India).
+  // Customers scan a QR code that opens WhatsApp to this number with a ready-typed message.
+  // There is NO payment ID on the website - you send the payment details in the WhatsApp chat.
+  WHATSAPP:   '9924646247',          // <== CHANGE ME if your number changes
 
   PACKS: [
-    { name: 'Welcome / Starter',  price: 49,  credits: 50,  hint: '50 Shift calculations OR 3 Salary calculations',   best: 'Casual users or people testing the water.' },
-    { name: 'Pro / Monthly',      price: 99,  credits: 120, hint: '120 Shift calculations OR 8 Salary calculations',  best: 'Regular shift workers who also need monthly salary.', popular: true },
-    { name: 'Power / Heavy User', price: 199, credits: 300, hint: '300 Shift calculations OR 20 Salary calculations', best: 'Power users or team leads.' }
+    { name: 'Quick Recharge', price: 19, credits: 35 },
+    { name: 'Smart Recharge', price: 39, credits: 100, popular: true },
+    { name: 'Power Recharge', price: 79, credits: 220 }
   ],
 
   // Only the text shown on the login page. The real number (10) is set in schema.sql.
